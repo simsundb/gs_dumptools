@@ -1,0 +1,25 @@
+# Maven build products
+/target/
+*.class
+*.jar
+*.war
+/dependency-reduced-pom.xml
+
+# Runtime configuration: generated next to the JAR and may contain credentials
+/CONF/
+/conf/
+/DATASOURCE.JSON
+*.log
+
+# CodeGraph 本地索引
+/.codegraph/
+
+# IDE and operating-system files
+/.idea/
+/.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
