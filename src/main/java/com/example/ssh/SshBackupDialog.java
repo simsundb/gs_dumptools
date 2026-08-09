@@ -269,7 +269,7 @@ public class SshBackupDialog extends BaseDialog {
                 ThemeUtils.FONT_SUBTITLE,
                 ThemeUtils.COLOR_PRIMARY
         ));
-        panel.setMinimumSize(new Dimension(700, 420));
+        panel.setMinimumSize(new Dimension(760, 520));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(3, 5, 3, 5);
@@ -322,11 +322,11 @@ public class SshBackupDialog extends BaseDialog {
         tableHint.setForeground(ThemeUtils.COLOR_TEXT_HINT);
         tablePanel.add(tableHint, BorderLayout.NORTH);
 
-        tableListArea = new JTextArea(3, 20);
+        tableListArea = new JTextArea(6, 20);
         tableListArea.setLineWrap(true);
         tableListArea.setEnabled(false);
         JScrollPane tableScroll = new JScrollPane(tableListArea);
-        tableScroll.setPreferredSize(new Dimension(250, 65));
+        tableScroll.setPreferredSize(new Dimension(340, 130));
         tablePanel.add(tableScroll, BorderLayout.CENTER);
         addParamComponent(panel, gbc, tablePanel, 1, 4);
 
