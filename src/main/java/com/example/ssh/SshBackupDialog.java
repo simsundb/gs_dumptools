@@ -99,10 +99,14 @@ public class SshBackupDialog extends BaseDialog {
             loadProfile(profiles.get(0));
         }
 
-        // ★ 扩大窗口尺寸
-        setSize(1300, 900);
         setLocationRelativeTo(owner);
         setResizable(true);
+    }
+
+    /** 备份参数较多，窗口占用更大的屏幕比例，避免粒度等控件显示不全 */
+    @Override
+    protected double getAdaptiveScale() {
+        return 0.95;
     }
 
     private JPanel createProfileListPanel() {
@@ -265,7 +269,7 @@ public class SshBackupDialog extends BaseDialog {
                 ThemeUtils.FONT_SUBTITLE,
                 ThemeUtils.COLOR_PRIMARY
         ));
-        panel.setMinimumSize(new Dimension(400, 300));
+        panel.setMinimumSize(new Dimension(700, 420));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(3, 5, 3, 5);
@@ -380,7 +384,14 @@ public class SshBackupDialog extends BaseDialog {
 
     private void addParamComponent(JPanel panel, GridBagConstraints gbc, JComponent comp, int x, int y) {
         gbc.gridx = x; gbc.gridy = y;
-        gbc.weightx = 0; gbc.fill = GridBagConstraints.NONE;
+        if (x == 1) {
+            // 控件列随窗口宽度拉伸，保证粒度等行内组件完整显示
+            gbc.weightx = 1.0;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+        } else {
+            gbc.weightx = 0;
+            gbc.fill = GridBagConstraints.NONE;
+        }
         panel.add(comp, gbc);
     }
 

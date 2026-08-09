@@ -35,7 +35,7 @@ public class Main {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(520, 360);
             frame.setLocationRelativeTo(null);
-            frame.setResizable(false);
+            frame.setResizable(true);
 
             // 主面板使用 BorderLayout，顶部标题、中间功能卡片
             JPanel mainPanel = new JPanel(new BorderLayout(20, 20));
