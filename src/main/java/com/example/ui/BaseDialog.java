@@ -7,11 +7,13 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * 功能对话框基类 — 使用系统标准标题栏（关闭/最大化/最小化由操作系统原生提供）
- * 所有功能对话框继承此类，统一管理窗口行为和外观
- * 子类调用 super(owner, title, iconName) 设置标题和图标
+ * 功能窗口基类 — 继承 JFrame（而非 JDialog）。
+ * JDialog 在 Windows 上使用 WS_DLGFRAME 样式，标题栏只有关闭按钮；
+ * JFrame 才由系统原生提供关闭/最大化/最小化三个按钮。
+ * 所有功能窗口继承此类，统一管理窗口行为和外观。
+ * 子类调用 super(owner, title, iconName) 设置标题和图标。
  */
-public abstract class BaseDialog extends JDialog {
+public abstract class BaseDialog extends JFrame {
     protected JFrame owner;
     protected JPanel mainContentPanel;
 
@@ -20,9 +22,9 @@ public abstract class BaseDialog extends JDialog {
     }
 
     public BaseDialog(JFrame owner, String title, String iconName) {
-        super(owner, title, true);
+        super(title);
         this.owner = owner;
-        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setResizable(true);
 
         buildRootPanel();

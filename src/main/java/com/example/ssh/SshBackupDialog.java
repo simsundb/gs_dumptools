@@ -269,7 +269,7 @@ public class SshBackupDialog extends BaseDialog {
                 ThemeUtils.FONT_SUBTITLE,
                 ThemeUtils.COLOR_PRIMARY
         ));
-        panel.setMinimumSize(new Dimension(760, 520));
+        panel.setMinimumSize(new Dimension(1000, 700));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(3, 5, 3, 5);
@@ -305,12 +305,12 @@ public class SshBackupDialog extends BaseDialog {
 
         addParamLabel(panel, gbc, "格式:", 0, 2, labelSize);
         formatCombo = new JComboBox<>(new String[]{"自定义 (-F c)", "纯文本 (-F p)"});
-        formatCombo.setPreferredSize(new Dimension(180, 25));
+        formatCombo.setPreferredSize(new Dimension(280, 28));
         addParamComponent(panel, gbc, formatCombo, 1, 2);
 
         addParamLabel(panel, gbc, "模式名:", 0, 3, labelSize);
         schemaField = new JTextField();
-        schemaField.setPreferredSize(new Dimension(200, 25));
+        schemaField.setPreferredSize(new Dimension(280, 28));
         schemaField.setEnabled(false);
         addParamComponent(panel, gbc, schemaField, 1, 3);
 
@@ -322,13 +322,19 @@ public class SshBackupDialog extends BaseDialog {
         tableHint.setForeground(ThemeUtils.COLOR_TEXT_HINT);
         tablePanel.add(tableHint, BorderLayout.NORTH);
 
-        tableListArea = new JTextArea(6, 20);
+        tableListArea = new JTextArea(8, 30);
         tableListArea.setLineWrap(true);
         tableListArea.setEnabled(false);
         JScrollPane tableScroll = new JScrollPane(tableListArea);
-        tableScroll.setPreferredSize(new Dimension(340, 130));
+        tableScroll.setPreferredSize(new Dimension(460, 220));
         tablePanel.add(tableScroll, BorderLayout.CENTER);
-        addParamComponent(panel, gbc, tablePanel, 1, 4);
+        // 表名清单行独占剩余垂直空间，随窗口一起放大（下方框体下移）
+        gbc.gridx = 1; gbc.gridy = 4;
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;
+        gbc.fill = GridBagConstraints.BOTH;
+        panel.add(tablePanel, gbc);
+        gbc.weightx = 0; gbc.weighty = 0; gbc.fill = GridBagConstraints.NONE;
 
         addParamLabel(panel, gbc, "表列表来源:", 0, 5, labelSize);
         useTableListCheck = new JCheckBox("从 gk_gsdump_tablelist 读取");
@@ -342,7 +348,7 @@ public class SshBackupDialog extends BaseDialog {
         addParamComponent(panel, gbc, dataSourceLabel, 0, 6);
 
         dataSourceCombo = new JComboBox<>();
-        dataSourceCombo.setPreferredSize(new Dimension(200, 25));
+        dataSourceCombo.setPreferredSize(new Dimension(340, 30));
         dataSourceCombo.setVisible(false);
         refreshDataSourceCombo();
         addParamComponent(panel, gbc, dataSourceCombo, 1, 6);
