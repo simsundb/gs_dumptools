@@ -106,7 +106,7 @@ public class SshBackupDialog extends BaseDialog {
     /** 备份参数较多，窗口占用更大的屏幕比例，避免粒度等控件显示不全 */
     @Override
     protected double getAdaptiveScale() {
-        return 0.95;
+        return 0.97;
     }
 
     private JPanel createProfileListPanel() {
@@ -269,89 +269,109 @@ public class SshBackupDialog extends BaseDialog {
                 ThemeUtils.FONT_SUBTITLE,
                 ThemeUtils.COLOR_PRIMARY
         ));
-        panel.setMinimumSize(new Dimension(1000, 700));
+        panel.setMinimumSize(new Dimension(1100, 800));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(3, 5, 3, 5);
+        // 行间距加大，控件全部放大，让备份参数面板饱满地铺满可用空间
+        gbc.insets = new Insets(7, 10, 7, 10);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0;
         gbc.weighty = 0;
         gbc.gridwidth = 1;
 
-        Dimension labelSize = new Dimension(80, 24);
+        Dimension labelSize = new Dimension(90, 32);
+        Font paramFont = new Font("Microsoft YaHei", Font.PLAIN, 14);
 
+        // ═══ 第 0 行：粒度 + 格式（左右并排，充分利用窗口宽度）═══
         addParamLabel(panel, gbc, "粒度:", 0, 0, labelSize);
-        JPanel grainPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel grainPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         grainPanel.setOpaque(false);
         dbRadio = new JRadioButton("数据库级", true);
         schemaRadio = new JRadioButton("模式级");
         tableRadio = new JRadioButton("表级");
+        dbRadio.setFont(paramFont);
+        schemaRadio.setFont(paramFont);
+        tableRadio.setFont(paramFont);
         ButtonGroup grainGroup = new ButtonGroup();
         grainGroup.add(dbRadio); grainGroup.add(schemaRadio); grainGroup.add(tableRadio);
         grainPanel.add(dbRadio); grainPanel.add(schemaRadio); grainPanel.add(tableRadio);
         addParamComponent(panel, gbc, grainPanel, 1, 0);
 
+        addParamLabel(panel, gbc, "格式:", 2, 0, labelSize);
+        formatCombo = new JComboBox<>(new String[]{"自定义 (-F c)", "纯文本 (-F p)"});
+        formatCombo.setPreferredSize(new Dimension(280, 34));
+        formatCombo.setFont(paramFont);
+        addParamComponent(panel, gbc, formatCombo, 3, 0);
+
+        // ═══ 第 1 行：内容 + 模式名 ═══
         addParamLabel(panel, gbc, "内容:", 0, 1, labelSize);
-        JPanel contentPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel contentPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         contentPanel.setOpaque(false);
         fullRadio = new JRadioButton("全量", true);
         structRadio = new JRadioButton("仅结构");
         dataRadio = new JRadioButton("仅数据");
+        fullRadio.setFont(paramFont);
+        structRadio.setFont(paramFont);
+        dataRadio.setFont(paramFont);
         ButtonGroup contentGroup = new ButtonGroup();
         contentGroup.add(fullRadio); contentGroup.add(structRadio); contentGroup.add(dataRadio);
         contentPanel.add(fullRadio); contentPanel.add(structRadio); contentPanel.add(dataRadio);
         addParamComponent(panel, gbc, contentPanel, 1, 1);
 
-        addParamLabel(panel, gbc, "格式:", 0, 2, labelSize);
-        formatCombo = new JComboBox<>(new String[]{"自定义 (-F c)", "纯文本 (-F p)"});
-        formatCombo.setPreferredSize(new Dimension(280, 28));
-        addParamComponent(panel, gbc, formatCombo, 1, 2);
-
-        addParamLabel(panel, gbc, "模式名:", 0, 3, labelSize);
+        addParamLabel(panel, gbc, "模式名:", 2, 1, labelSize);
         schemaField = new JTextField();
-        schemaField.setPreferredSize(new Dimension(280, 28));
+        schemaField.setPreferredSize(new Dimension(280, 34));
+        schemaField.setFont(paramFont);
         schemaField.setEnabled(false);
-        addParamComponent(panel, gbc, schemaField, 1, 3);
+        addParamComponent(panel, gbc, schemaField, 3, 1);
 
-        addParamLabel(panel, gbc, "表名列表:", 0, 4, labelSize);
-        JPanel tablePanel = new JPanel(new BorderLayout(0, 2));
+        // ═══ 第 2 行：表名列表（横跨整行，独占剩余垂直空间）═══
+        addParamLabel(panel, gbc, "表名列表:", 0, 2, labelSize);
+        JPanel tablePanel = new JPanel(new BorderLayout(0, 4));
         tablePanel.setOpaque(false);
         JLabel tableHint = new JLabel("多个表名用逗号分隔");
-        tableHint.setFont(ThemeUtils.FONT_NORMAL);
+        tableHint.setFont(ThemeUtils.FONT_SMALL);
         tableHint.setForeground(ThemeUtils.COLOR_TEXT_HINT);
         tablePanel.add(tableHint, BorderLayout.NORTH);
 
-        tableListArea = new JTextArea(8, 30);
+        tableListArea = new JTextArea(10, 40);
         tableListArea.setLineWrap(true);
+        tableListArea.setFont(new Font("Microsoft YaHei", Font.PLAIN, 14));
         tableListArea.setEnabled(false);
         JScrollPane tableScroll = new JScrollPane(tableListArea);
-        tableScroll.setPreferredSize(new Dimension(460, 220));
+        tableScroll.setPreferredSize(new Dimension(560, 320));
         tablePanel.add(tableScroll, BorderLayout.CENTER);
-        // 表名清单行独占剩余垂直空间，随窗口一起放大（下方框体下移）
-        gbc.gridx = 1; gbc.gridy = 4;
+        gbc.gridx = 1; gbc.gridy = 2; gbc.gridwidth = 3;
         gbc.weightx = 1.0;
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         panel.add(tablePanel, gbc);
+        gbc.gridwidth = 1;
         gbc.weightx = 0; gbc.weighty = 0; gbc.fill = GridBagConstraints.NONE;
 
-        addParamLabel(panel, gbc, "表列表来源:", 0, 5, labelSize);
+        // ═══ 第 3 行：表列表来源 + GaussDB 数据源 ═══
+        addParamLabel(panel, gbc, "表列表来源:", 0, 3, labelSize);
         useTableListCheck = new JCheckBox("从 gk_gsdump_tablelist 读取");
+        useTableListCheck.setFont(paramFont);
         useTableListCheck.setEnabled(false);
-        addParamComponent(panel, gbc, useTableListCheck, 1, 5);
+        addParamComponent(panel, gbc, useTableListCheck, 1, 3);
 
         dataSourceLabel = new JLabel("GaussDB 数据源:");
-        dataSourceLabel.setPreferredSize(labelSize);
+        dataSourceLabel.setFont(ThemeUtils.FONT_BOLD);
+        dataSourceLabel.setPreferredSize(new Dimension(100, 32));
         dataSourceLabel.setHorizontalAlignment(SwingConstants.RIGHT);
         dataSourceLabel.setVisible(false);
-        addParamComponent(panel, gbc, dataSourceLabel, 0, 6);
+        gbc.gridx = 2; gbc.gridy = 3;
+        gbc.weightx = 0; gbc.fill = GridBagConstraints.NONE;
+        panel.add(dataSourceLabel, gbc);
 
         dataSourceCombo = new JComboBox<>();
-        dataSourceCombo.setPreferredSize(new Dimension(340, 30));
+        dataSourceCombo.setPreferredSize(new Dimension(300, 34));
+        dataSourceCombo.setFont(paramFont);
         dataSourceCombo.setVisible(false);
         refreshDataSourceCombo();
-        addParamComponent(panel, gbc, dataSourceCombo, 1, 6);
+        addParamComponent(panel, gbc, dataSourceCombo, 3, 3);
 
         ActionListener grainListener = e -> {
             boolean table = tableRadio.isSelected();
@@ -390,7 +410,7 @@ public class SshBackupDialog extends BaseDialog {
 
     private void addParamComponent(JPanel panel, GridBagConstraints gbc, JComponent comp, int x, int y) {
         gbc.gridx = x; gbc.gridy = y;
-        if (x == 1) {
+        if (x == 1 || x == 3) {
             // 控件列随窗口宽度拉伸，保证粒度等行内组件完整显示
             gbc.weightx = 1.0;
             gbc.fill = GridBagConstraints.HORIZONTAL;
