@@ -4,7 +4,7 @@
 
 ## 构建与运行
 
-需要 JDK 17 和 Maven：
+需要 JDK 17 和 Maven：1
 
 ```powershell
 mvn clean package
