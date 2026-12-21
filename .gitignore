@@ -1,5 +1,6 @@
 # Maven build products
 /target/
+/dist/
 *.class
 *.jar
 *.war

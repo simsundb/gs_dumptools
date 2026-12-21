@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "GaussDB 数据库备份工具 · 项目架构",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-path",
+        "label": "SSH 远程备份",
+        "focus": [
+          "user",
+          "backupUi",
+          "ssh",
+          "remote",
+          "backupDir"
+        ],
+        "note": "SshBackupDialog 经 Apache SSHD 连接远程主机执行备份。"
+      },
+      {
+        "id": "config",
+        "label": "配置与数据源",
+        "focus": [
+          "backupUi",
+          "sshStore",
+          "dsUi",
+          "dsStore",
+          "connMgr"
+        ],
+        "note": "SSH profile 与数据源分别存放在 CONF 目录下。"
+      }
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "origin": [
+      40,
+      80
+    ],
+    "cols": 4,
+    "gapX": 110,
+    "gapY": 90,
+    "cellW": 170,
+    "cellH": 74
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "运维人员",
+      "sublabel": "桌面端操作用户",
+      "row": 0,
+      "col": 0,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "backupUi",
+      "type": "frontend",
+      "label": "SSH 备份对话框",
+      "sublabel": "SshBackupDialog · 执行 / 停止 / 日志",
+      "row": 0,
+      "col": 1,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "ssh",
+      "type": "backend",
+      "label": "Apache SSHD 客户端",
+      "sublabel": "SSH exec · SFTP 传输",
+      "row": 0,
+      "col": 2,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "remote",
+      "type": "external",
+      "label": "远程数据库主机",
+      "sublabel": "SSH 账号 + 备份命令",
+      "row": 0,
+      "col": 3,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "sshStore",
+      "type": "database",
+      "label": "SSH 配置",
+      "sublabel": "CONF/ssh/ssh_profiles.json",
+      "row": 1,
+      "col": 1,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "runtime",
+      "type": "backend",
+      "label": "RuntimeConfig",
+      "sublabel": "CONF 目录解析 · 释放默认配置",
+      "row": 1,
+      "col": 2,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "backupDir",
+      "type": "database",
+      "label": "远程备份目录",
+      "sublabel": "备份产物存放路径",
+      "row": 1,
+      "col": 3,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "dsUi",
+      "type": "frontend",
+      "label": "数据源对话框",
+      "sublabel": "DataSourceDialog · 连接测试",
+      "row": 2,
+      "col": 0,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "dsStore",
+      "type": "database",
+      "label": "数据源配置",
+      "sublabel": "CONF/DATASOURCE.JSON",
+      "row": 2,
+      "col": 1,
+      "size": [
+        170,
+        74
+      ]
+    },
+    {
+      "id": "connMgr",
+      "type": "backend",
+      "label": "ConnectionManager",
+      "sublabel": "JDBC 连接测试",
+      "row": 2,
+      "col": 2,
+      "size": [
+        170,
+        74
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "单机 Swing 桌面进程（JVM）",
+      "wraps": [
+        "backupUi",
+        "ssh",
+        "sshStore",
+        "runtime",
+        "dsUi",
+        "dsStore",
+        "connMgr"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "远程主机（SSH 可达）",
+      "wraps": [
+        "remote",
+        "backupDir"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-backup",
+      "from": "user",
+      "to": "backupUi",
+      "label": "配置 / 执行",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "backup-to-ssh",
+      "from": "backupUi",
+      "to": "ssh",
+      "label": "执行 SSH 备份",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ssh-to-remote",
+      "from": "ssh",
+      "to": "remote",
+      "label": "SSH :22",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "remote-to-backup",
+      "from": "remote",
+      "to": "backupDir",
+      "label": "写入备份",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        965,
+        168
+      ]
+    },
+    {
+      "id": "backup-to-store",
+      "from": "backupUi",
+      "to": "sshStore",
+      "label": "保存 profile",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        405,
+        168
+      ]
+    },
+    {
+      "id": "ds-to-store",
+      "from": "dsUi",
+      "to": "dsStore",
+      "label": "数据源 CRUD",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "store-to-conn",
+      "from": "dsStore",
+      "to": "connMgr",
+      "label": "连接参数",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "备份链路",
+      "items": [
+        "SshBackupDialog 读写 SshProfileStore（CONF/ssh/ssh_profiles.json）",
+        "通过 Apache SSHD 建立 SSH 会话执行备份命令，支持停止、查看目录、清空日志",
+        "每份 SSH profile 含主机、端口、账号、执行用户、备份目录"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "配置与数据源",
+      "items": [
+        "RuntimeConfig 解析 CONF 目录并释放默认配置，已有外部文件优先不被覆盖",
+        "DataSourceStore 读写 CONF/DATASOURCE.JSON，密码为 Base64 编码而非加密",
+        "可用 -Dgkzx.app.home 指定其他配置目录"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "构建运行",
+      "items": [
+        "JDK 17 + Maven：mvn clean package 生成 target/gkzx-dbbackup.jar",
+        "默认资源不含真实主机与凭据，实际配置只在本机 CONF 中维护",
+        "入口 Main.java，Swing 界面复用 BaseDialog / CustomButton 组件"
+      ]
+    }
+  ]
+}
